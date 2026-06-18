@@ -208,9 +208,9 @@ export default function Home() {
             <img
               src="/panoraa-logo-icon-transparent.png"
               alt="Panoraa"
-              className="h-9 w-9 object-contain drop-shadow-[0_0_8px_rgba(99,179,237,0.5)]"
+              className="h-12 w-12 object-contain drop-shadow-[0_0_12px_rgba(99,179,237,0.65)]"
             />
-            <span className="font-['Space_Grotesk'] text-xl font-bold tracking-wide bg-gradient-to-r from-white via-blue-100 to-purple-200 bg-clip-text text-transparent">
+            <span className="font-['Space_Grotesk'] text-2xl font-bold tracking-wide bg-gradient-to-r from-white via-blue-100 to-purple-200 bg-clip-text text-transparent">
               Panoraa
             </span>
           </div>

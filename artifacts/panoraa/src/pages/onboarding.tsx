@@ -127,8 +127,9 @@ export default function Onboarding() {
       <div className="relative z-10 w-full max-w-2xl">
         {/* Header */}
         <div className="text-center mb-12">
-          <div className="flex items-center justify-center mb-6">
-            <img src="/panoraa-logo-icon-transparent.png" alt="Panoraa" className="h-14 w-14 object-contain drop-shadow-[0_0_12px_rgba(99,179,237,0.5)]" />
+          <div className="flex flex-col items-center gap-3 mb-6">
+            <img src="/panoraa-logo-icon-transparent.png" alt="Panoraa" className="h-20 w-20 object-contain drop-shadow-[0_0_18px_rgba(99,179,237,0.65)]" />
+            <span className="font-['Space_Grotesk'] text-2xl font-bold bg-gradient-to-r from-white via-blue-100 to-purple-200 bg-clip-text text-transparent">Panoraa</span>
           </div>
           <p className="text-white/40 text-sm">Let's personalise your experience</p>
         </div>

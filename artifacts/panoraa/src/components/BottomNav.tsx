@@ -3,13 +3,13 @@ import { Plane, Satellite, Tv2, LayoutDashboard, User } from "lucide-react";
 
 const TABS = [
   { label: "Sky", icon: Plane, href: "/sky" },
-  { label: "Satellites", icon: Satellite, href: "/dashboard" },
+  { label: "Satellites", icon: Satellite, href: "/sky" },
   { label: "Projection", icon: Tv2, href: "/projection" },
   { label: "Dashboard", icon: LayoutDashboard, href: "/dashboard" },
   { label: "Account", icon: User, href: "/account" },
 ];
 
-const HIDDEN_PATHS = ["/", "/sign-in", "/sign-up", "/sky", "/projection", "/privacy", "/terms"];
+const HIDDEN_PATHS = ["/", "/home", "/sign-in", "/sign-up", "/sky", "/projection", "/privacy", "/terms"];
 
 export function BottomNav() {
   const [location] = useLocation();
