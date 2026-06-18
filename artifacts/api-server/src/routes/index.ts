@@ -1,8 +1,24 @@
 import { Router, type IRouter } from "express";
 import healthRouter from "./health";
+import enrichRouter from "./enrich";
+import photoRouter from "./photo";
+import tleRouter from "./tle";
+import usersRouter from "./users";
+import subscriptionsRouter from "./subscriptions";
+import couponsRouter from "./coupons";
+import sessionsRouter from "./sessions";
+import adminRouter from "./admin";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
+router.use(enrichRouter);
+router.use(photoRouter);
+router.use(tleRouter);
+router.use(usersRouter);
+router.use(subscriptionsRouter);
+router.use(couponsRouter);
+router.use(sessionsRouter);
+router.use(adminRouter);
 
 export default router;
