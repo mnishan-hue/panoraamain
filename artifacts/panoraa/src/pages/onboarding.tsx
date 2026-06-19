@@ -95,11 +95,111 @@ const QUESTIONS: Question[] = [
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 
+const FINALE_LINES: Record<string, string> = {
+  aviation_enthusiast: "Every plane above you is now an open book.",
+  aspiring_pilot: "See the skies like a pilot — starting right now.",
+  licensed_pilot: "You know these skies. Now see them live.",
+  explorer: "Something incredible is flying over you at this very moment.",
+  other: "The sky above you just got a whole lot more interesting.",
+};
+
+function FinaleScreen({ firstName, userType, onOpen }: { firstName: string; userType: string; onOpen: () => void }) {
+  return (
+    <motion.div
+      key="finale"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.8, ease: "easeOut" }}
+      className="flex flex-col items-center justify-center text-center px-6 py-12 min-h-[60vh]"
+    >
+      {/* Pulsing logo */}
+      <motion.div
+        initial={{ scale: 0.6, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ duration: 0.6, ease: "easeOut", delay: 0.1 }}
+        className="relative mb-10"
+      >
+        <div className="absolute inset-0 rounded-full bg-purple-500/20 blur-2xl scale-150 animate-pulse" />
+        <div className="absolute inset-0 rounded-full bg-blue-500/10 blur-3xl scale-[2] animate-pulse" style={{ animationDelay: "0.5s" }} />
+        <PanoraaLogo size="2xl" showName={false} />
+      </motion.div>
+
+      {/* Headline */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, delay: 0.35 }}
+        className="mb-3"
+      >
+        <h1 className="font-['Space_Grotesk'] text-4xl md:text-5xl font-bold leading-tight">
+          Your sky is ready
+          {firstName ? (
+            <span className="block bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+              {firstName}.
+            </span>
+          ) : "."}
+        </h1>
+      </motion.div>
+
+      {/* Personalised tagline */}
+      <motion.p
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, delay: 0.55 }}
+        className="text-white/50 text-lg max-w-sm mb-3"
+      >
+        {FINALE_LINES[userType] ?? FINALE_LINES.other}
+      </motion.p>
+
+      {/* Trial badge */}
+      <motion.div
+        initial={{ opacity: 0, scale: 0.9 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.4, delay: 0.7 }}
+        className="flex items-center gap-2 mb-12 px-4 py-2 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-sm font-medium"
+      >
+        <Sparkles className="w-4 h-4" />
+        1-hour free trial activated · No card required
+      </motion.div>
+
+      {/* CTA button */}
+      <motion.button
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, delay: 0.85 }}
+        onClick={onOpen}
+        className="group relative flex items-center gap-3 px-10 py-5 rounded-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white text-lg font-bold shadow-[0_0_40px_-8px_rgba(139,92,246,0.7)] hover:shadow-[0_0_55px_-6px_rgba(139,92,246,0.9)] transition-all duration-300 cursor-pointer"
+      >
+        <span>Open Panoraa</span>
+        <ChevronRight className="w-6 h-6 group-hover:translate-x-1 transition-transform" />
+      </motion.button>
+
+      {/* Star dust */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        {Array.from({ length: 18 }).map((_, i) => (
+          <motion.div
+            key={i}
+            className="absolute w-1 h-1 rounded-full bg-white"
+            style={{
+              left: `${10 + (i * 83 % 80)}%`,
+              top: `${5 + (i * 57 % 88)}%`,
+              opacity: 0.15 + (i % 4) * 0.1,
+            }}
+            animate={{ opacity: [0.1, 0.5, 0.1], scale: [0.8, 1.4, 0.8] }}
+            transition={{ duration: 2.5 + (i % 3), repeat: Infinity, delay: i * 0.18 }}
+          />
+        ))}
+      </div>
+    </motion.div>
+  );
+}
+
 export default function Onboarding() {
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [selected, setSelected] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [showFinale, setShowFinale] = useState(false);
   const [, setLocation] = useLocation();
   const { user } = useUser();
 
@@ -107,9 +207,7 @@ export default function Onboarding() {
   const isLast = step === QUESTIONS.length - 1;
   const progress = ((step) / QUESTIONS.length) * 100;
 
-  const handleSelect = (value: string) => {
-    setSelected(value);
-  };
+  const handleSelect = (value: string) => setSelected(value);
 
   const handleNext = async () => {
     if (!selected) return;
@@ -122,10 +220,9 @@ export default function Onboarding() {
       return;
     }
 
-    // Last step — save answers + activate trial
+    // Last step — save in background then show finale
     setSaving(true);
     try {
-      // 1. Provision user (idempotent)
       await fetch(`${BASE}/api/users/provision`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -136,31 +233,28 @@ export default function Onboarding() {
           avatarUrl: user?.imageUrl ?? "",
         }),
       });
-
-      // 2. Save onboarding answers
       await fetch(`${BASE}/api/users/onboarding`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
         body: JSON.stringify(newAnswers),
       });
-
-      // 3. Activate 1-hour free trial (409 = already used, which is fine)
       await fetch(`${BASE}/api/subscriptions/trial`, {
         method: "POST",
         credentials: "include",
       });
     } catch {
-      // Non-fatal — proceed to dashboard anyway
+      // Non-fatal
     } finally {
       setSaving(false);
-      setLocation("/dashboard");
+      setShowFinale(true);
     }
   };
 
-  const handleSkip = () => {
-    setLocation("/pricing");
-  };
+  const handleSkip = () => setLocation("/dashboard");
+
+  const firstName = user?.firstName ?? user?.fullName?.split(" ")[0] ?? "";
+  const userType = answers.userType ?? "other";
 
   return (
     <div className="min-h-screen bg-[#080b14] text-white flex flex-col items-center justify-center px-4 relative overflow-hidden">
@@ -171,108 +265,126 @@ export default function Onboarding() {
       </div>
 
       <div className="relative z-10 w-full max-w-2xl">
-        {/* Header */}
-        <div className="text-center mb-12">
-          <div className="flex justify-center mb-6">
-            <PanoraaLogo size="xl" />
-          </div>
-          <p className="text-white/40 text-sm">Let's personalise your experience</p>
-        </div>
-
-        {/* Progress bar */}
-        <div className="mb-10">
-          <div className="flex items-center justify-between text-xs text-white/30 mb-2">
-            <span>Question {step + 1} of {QUESTIONS.length}</span>
-            <button onClick={handleSkip} className="text-white/30 hover:text-white/60 transition-colors cursor-pointer">
-              Skip setup →
-            </button>
-          </div>
-          <div className="w-full h-1 bg-white/5 rounded-full overflow-hidden">
-            <motion.div
-              className="h-full bg-gradient-to-r from-blue-500 to-purple-500 rounded-full"
-              animate={{ width: `${progress}%` }}
-              transition={{ duration: 0.4, ease: "easeOut" }}
-            />
-          </div>
-        </div>
-
-        {/* Question */}
         <AnimatePresence mode="wait">
-          <motion.div
-            key={step}
-            initial={{ opacity: 0, x: 30 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -30 }}
-            transition={{ duration: 0.3, ease: "easeOut" }}
-          >
-            <div className="text-center mb-8">
-              <h2 className="font-['Space_Grotesk'] text-2xl md:text-3xl font-bold leading-tight mb-2">
-                {question.heading}
-              </h2>
-              <p className="text-sm text-white/40 leading-relaxed">{question.sub}</p>
-            </div>
+          {showFinale ? (
+            <FinaleScreen
+              key="finale"
+              firstName={firstName}
+              userType={userType}
+              onOpen={() => setLocation("/dashboard")}
+            />
+          ) : (
+            <motion.div
+              key="questions"
+              initial={{ opacity: 1 }}
+              exit={{ opacity: 0, x: -40 }}
+              transition={{ duration: 0.4 }}
+            >
+              {/* Header */}
+              <div className="text-center mb-12">
+                <div className="flex justify-center mb-6">
+                  <PanoraaLogo size="xl" />
+                </div>
+                <p className="text-white/40 text-sm">Let's personalise your experience</p>
+              </div>
 
-            <div className={`grid ${question.cols ?? "grid-cols-1 sm:grid-cols-2"} gap-3`}>
-              {question.options.map((opt) => (
+              {/* Progress bar */}
+              <div className="mb-10">
+                <div className="flex items-center justify-between text-xs text-white/30 mb-2">
+                  <span>Question {step + 1} of {QUESTIONS.length}</span>
+                  <button onClick={handleSkip} className="text-white/30 hover:text-white/60 transition-colors cursor-pointer">
+                    Skip setup →
+                  </button>
+                </div>
+                <div className="w-full h-1 bg-white/5 rounded-full overflow-hidden">
+                  <motion.div
+                    className="h-full bg-gradient-to-r from-blue-500 to-purple-500 rounded-full"
+                    animate={{ width: `${progress}%` }}
+                    transition={{ duration: 0.4, ease: "easeOut" }}
+                  />
+                </div>
+              </div>
+
+              {/* Question */}
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={step}
+                  initial={{ opacity: 0, x: 30 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -30 }}
+                  transition={{ duration: 0.3, ease: "easeOut" }}
+                >
+                  <div className="text-center mb-8">
+                    <h2 className="font-['Space_Grotesk'] text-2xl md:text-3xl font-bold leading-tight mb-2">
+                      {question.heading}
+                    </h2>
+                    <p className="text-sm text-white/40 leading-relaxed">{question.sub}</p>
+                  </div>
+
+                  <div className={`grid ${question.cols ?? "grid-cols-1 sm:grid-cols-2"} gap-3`}>
+                    {question.options.map((opt) => (
+                      <button
+                        key={opt.value}
+                        onClick={() => handleSelect(opt.value)}
+                        className={`group flex items-center gap-4 p-4 rounded-2xl border text-left transition-all cursor-pointer ${
+                          selected === opt.value
+                            ? "border-purple-500/60 bg-purple-500/10 shadow-[0_0_20px_-5px_rgba(168,85,247,0.3)]"
+                            : "border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06] hover:border-white/20"
+                        }`}
+                      >
+                        <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                          selected === opt.value ? "bg-purple-500/20 text-purple-300" : "bg-white/5 text-white/40 group-hover:text-white/60"
+                        }`}>
+                          {opt.icon}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className={`font-semibold font-['Space_Grotesk'] text-sm transition-colors ${
+                            selected === opt.value ? "text-white" : "text-white/70 group-hover:text-white"
+                          }`}>
+                            {opt.label}
+                          </div>
+                          {opt.desc && (
+                            <div className="text-xs text-white/30 mt-0.5 leading-snug">{opt.desc}</div>
+                          )}
+                        </div>
+                        {selected === opt.value && (
+                          <div className="ml-auto shrink-0 w-5 h-5 rounded-full bg-purple-500 flex items-center justify-center">
+                            <div className="w-2 h-2 rounded-full bg-white" />
+                          </div>
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                </motion.div>
+              </AnimatePresence>
+
+              {/* Next button */}
+              <motion.div className="mt-8 flex justify-center" layout>
                 <button
-                  key={opt.value}
-                  onClick={() => handleSelect(opt.value)}
-                  className={`group flex items-center gap-4 p-4 rounded-2xl border text-left transition-all cursor-pointer ${
-                    selected === opt.value
-                      ? "border-purple-500/60 bg-purple-500/10 shadow-[0_0_20px_-5px_rgba(168,85,247,0.3)]"
-                      : "border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06] hover:border-white/20"
+                  onClick={handleNext}
+                  disabled={!selected || saving}
+                  className={`flex items-center gap-3 px-8 py-4 rounded-full font-semibold text-base transition-all cursor-pointer ${
+                    selected && !saving
+                      ? "bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white shadow-[0_0_25px_-5px_rgba(139,92,246,0.5)]"
+                      : "bg-white/5 text-white/30 cursor-not-allowed"
                   }`}
                 >
-                  <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
-                    selected === opt.value ? "bg-purple-500/20 text-purple-300" : "bg-white/5 text-white/40 group-hover:text-white/60"
-                  }`}>
-                    {opt.icon}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className={`font-semibold font-['Space_Grotesk'] text-sm transition-colors ${
-                      selected === opt.value ? "text-white" : "text-white/70 group-hover:text-white"
-                    }`}>
-                      {opt.label}
-                    </div>
-                    {opt.desc && (
-                      <div className="text-xs text-white/30 mt-0.5 leading-snug">{opt.desc}</div>
-                    )}
-                  </div>
-                  {selected === opt.value && (
-                    <div className="ml-auto shrink-0 w-5 h-5 rounded-full bg-purple-500 flex items-center justify-center">
-                      <div className="w-2 h-2 rounded-full bg-white" />
-                    </div>
+                  {saving ? (
+                    <>
+                      <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                      Setting up your sky…
+                    </>
+                  ) : (
+                    <>
+                      {isLast ? "Finish setup" : "Next"}
+                      <ChevronRight className="w-5 h-5" />
+                    </>
                   )}
                 </button>
-              ))}
-            </div>
-          </motion.div>
+              </motion.div>
+            </motion.div>
+          )}
         </AnimatePresence>
-
-        {/* Next button */}
-        <motion.div className="mt-8 flex justify-center" layout>
-          <button
-            onClick={handleNext}
-            disabled={!selected || saving}
-            className={`flex items-center gap-3 px-8 py-4 rounded-full font-semibold text-base transition-all cursor-pointer ${
-              selected && !saving
-                ? "bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white shadow-[0_0_25px_-5px_rgba(139,92,246,0.5)]"
-                : "bg-white/5 text-white/30 cursor-not-allowed"
-            }`}
-          >
-            {saving ? (
-              <>
-                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                Saving…
-              </>
-            ) : (
-              <>
-                {isLast ? "Launch Panoraa" : "Next"}
-                <ChevronRight className="w-5 h-5" />
-              </>
-            )}
-          </button>
-        </motion.div>
       </div>
     </div>
   );
