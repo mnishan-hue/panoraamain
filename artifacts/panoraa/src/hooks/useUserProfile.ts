@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { useUser } from "@clerk/react";
+import { useAuth } from "@clerk/react";
+import { authedFetch } from "./useAuthFetch";
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 
@@ -17,12 +18,12 @@ export interface UserProfile {
 }
 
 export function useUserProfile() {
-  const { isSignedIn } = useUser();
+  const { isSignedIn, getToken } = useAuth();
 
   return useQuery<UserProfile | null>({
     queryKey: ["user-profile"],
     queryFn: async () => {
-      const res = await fetch(`${BASE}/api/users/me`, { credentials: "include" });
+      const res = await authedFetch(`${BASE}/api/users/me`, getToken);
       if (res.status === 404) return null;
       if (!res.ok) return null;
       return res.json() as Promise<UserProfile>;

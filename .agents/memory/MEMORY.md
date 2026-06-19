@@ -1,0 +1,1 @@
+- [Clerk auth in Replit](clerk-auth-pattern.md) — Clerk cookies don't cross the proxy; always send Bearer token via useAuthFetch hook for all API calls.

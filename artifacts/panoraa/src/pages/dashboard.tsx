@@ -8,6 +8,7 @@ import { useTle } from "@/hooks/useTle";
 import { usePhoto } from "@/hooks/usePhoto";
 import { useSubscription, isActiveSubscription } from "@/hooks/useSubscription";
 import { useUserProfile } from "@/hooks/useUserProfile";
+import { useAuthFetch } from "@/hooks/useAuthFetch";
 import { Renderer } from "@/lib/renderer";
 import { DEFAULT_CONFIG, mergeConfig } from "@/lib/config";
 import { EmergencyAlert } from "@/components/EmergencyAlert";
@@ -193,21 +194,18 @@ export default function Dashboard() {
     }
   }, [profileQuery.isSuccess, profileQuery.data, setLocation]);
 
+  const authFetch = useAuthFetch();
+
   const activateTrial = useCallback(async () => {
     setTrialActivating(true);
     setTrialMsg(null);
     try {
-      // Ensure user is provisioned first
-      await fetch(`${BASE}/api/users/provision`, {
+      await authFetch(`${BASE}/api/users/provision`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        credentials: "include",
         body: JSON.stringify({}),
       });
-      const res = await fetch(`${BASE}/api/subscriptions/trial`, {
-        method: "POST",
-        credentials: "include",
-      });
+      const res = await authFetch(`${BASE}/api/subscriptions/trial`, { method: "POST" });
       if (res.status === 409) {
         setTrialMsg("Trial already used — upgrade to continue.");
       } else if (res.ok) {

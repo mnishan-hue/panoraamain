@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { Link, useLocation } from "wouter";
 import { useUser } from "@clerk/react";
+import { useAuthFetch } from "@/hooks/useAuthFetch";
 import { Check, Star, Zap, Loader2, Tag, X } from "lucide-react";
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -73,15 +74,15 @@ export default function Pricing() {
   const [couponStatus, setCouponStatus] = useState<{ valid: boolean; message: string; discount?: number; type?: string } | null>(null);
   const [checkingCoupon, setCheckingCoupon] = useState(false);
   const [activePlan, setActivePlan] = useState<string | null>(null);
+  const authFetch = useAuthFetch();
 
   const validateCoupon = async (plan: string) => {
     if (!couponInput.trim()) return;
     setCheckingCoupon(true);
     try {
-      const res = await fetch(`${BASE}/api/coupons/validate`, {
+      const res = await authFetch(`${BASE}/api/coupons/validate`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        credentials: "include",
         body: JSON.stringify({ code: couponInput.trim(), plan }),
       });
       const data = await res.json() as { valid: boolean; error?: string; discountType?: string; discountValue?: number };
@@ -102,21 +103,16 @@ export default function Pricing() {
     if (!isSignedIn) { setLocation("/sign-up"); return; }
     setLoading("trial");
     try {
-      // Provision user first
-      await fetch(`${BASE}/api/users/provision`, {
+      await authFetch(`${BASE}/api/users/provision`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        credentials: "include",
         body: JSON.stringify({
           email: user?.primaryEmailAddress?.emailAddress ?? "",
           name: user?.fullName ?? "",
           avatarUrl: user?.imageUrl ?? "",
         }),
       });
-      const res = await fetch(`${BASE}/api/subscriptions/trial`, {
-        method: "POST",
-        credentials: "include",
-      });
+      const res = await authFetch(`${BASE}/api/subscriptions/trial`, { method: "POST" });
       if (res.status === 409) {
         alert("You've already used your free trial. Choose a paid plan to continue.");
         return;
@@ -139,10 +135,9 @@ export default function Pricing() {
       const loaded = await loadRazorpay();
       if (!loaded) { alert("Failed to load payment gateway. Please try again."); return; }
 
-      const res = await fetch(`${BASE}/api/subscriptions/create-order`, {
+      const res = await authFetch(`${BASE}/api/subscriptions/create-order`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        credentials: "include",
         body: JSON.stringify({ plan, couponCode: couponCode || undefined }),
       });
       const order = await res.json() as {
@@ -165,11 +160,9 @@ export default function Pricing() {
         },
         theme: { color: "#7c3aed" },
         handler: async (response: { razorpay_payment_id: string; razorpay_order_id: string; razorpay_signature: string }) => {
-          // Verify payment
-          const verifyRes = await fetch(`${BASE}/api/subscriptions/verify-payment`, {
+          const verifyRes = await authFetch(`${BASE}/api/subscriptions/verify-payment`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            credentials: "include",
             body: JSON.stringify({
               razorpay_payment_id: response.razorpay_payment_id,
               razorpay_order_id: response.razorpay_order_id,

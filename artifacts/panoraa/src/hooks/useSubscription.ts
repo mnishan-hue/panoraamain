@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { useUser } from "@clerk/react";
+import { useAuth } from "@clerk/react";
+import { authedFetch } from "./useAuthFetch";
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 
@@ -13,17 +14,17 @@ export interface SubStatus {
 }
 
 export function useSubscription() {
-  const { isSignedIn } = useUser();
+  const { isSignedIn, getToken } = useAuth();
 
   return useQuery<SubStatus>({
     queryKey: ["subscription-status"],
     queryFn: async () => {
-      const res = await fetch(`${BASE}/api/subscriptions/status`, { credentials: "include" });
+      const res = await authedFetch(`${BASE}/api/subscriptions/status`, getToken);
       if (!res.ok) return { plan: "none", status: "none", minutesUsed: 0 };
       return res.json() as Promise<SubStatus>;
     },
     enabled: !!isSignedIn,
-    refetchInterval: 60_000, // refresh every minute to check trial expiry
+    refetchInterval: 60_000,
     staleTime: 30_000,
   });
 }

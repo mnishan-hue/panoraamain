@@ -3,6 +3,7 @@ import { PanoraaLogo } from "@/components/PanoraaLogo";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation } from "wouter";
 import { useUser } from "@clerk/react";
+import { useAuthFetch } from "@/hooks/useAuthFetch";
 import {
   Plane, Eye, Building2, MapPin, Sparkles, ChevronRight,
   Globe, GraduationCap, Award, Activity, Search, Map,
@@ -202,6 +203,7 @@ export default function Onboarding() {
   const [showFinale, setShowFinale] = useState(false);
   const [, setLocation] = useLocation();
   const { user } = useUser();
+  const authFetch = useAuthFetch();
 
   const question = QUESTIONS[step];
   const isLast = step === QUESTIONS.length - 1;
@@ -223,26 +225,21 @@ export default function Onboarding() {
     // Last step — save in background then show finale
     setSaving(true);
     try {
-      await fetch(`${BASE}/api/users/provision`, {
+      await authFetch(`${BASE}/api/users/provision`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        credentials: "include",
         body: JSON.stringify({
           email: user?.primaryEmailAddress?.emailAddress ?? "",
           name: user?.fullName ?? user?.firstName ?? "",
           avatarUrl: user?.imageUrl ?? "",
         }),
       });
-      await fetch(`${BASE}/api/users/onboarding`, {
+      await authFetch(`${BASE}/api/users/onboarding`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        credentials: "include",
         body: JSON.stringify(newAnswers),
       });
-      await fetch(`${BASE}/api/subscriptions/trial`, {
-        method: "POST",
-        credentials: "include",
-      });
+      await authFetch(`${BASE}/api/subscriptions/trial`, { method: "POST" });
     } catch {
       // Non-fatal
     } finally {

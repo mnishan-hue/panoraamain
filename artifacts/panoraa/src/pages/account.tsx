@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { useUser } from "@clerk/react";
 import { motion } from "framer-motion";
+import { useAuthFetch } from "@/hooks/useAuthFetch";
 import { Star, Clock, Zap, Calendar, ChevronRight, CreditCard, Activity } from "lucide-react";
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -55,13 +56,14 @@ export default function Account() {
   const [sub, setSub] = useState<SubStatus | null>(null);
   const [sessions, setSessions] = useState<Session[]>([]);
   const [loading, setLoading] = useState(true);
+  const authFetch = useAuthFetch();
 
   useEffect(() => {
     const load = async () => {
       try {
         const [subRes, sessRes] = await Promise.all([
-          fetch(`${BASE}/api/subscriptions/status`, { credentials: "include" }),
-          fetch(`${BASE}/api/sessions`, { credentials: "include" }),
+          authFetch(`${BASE}/api/subscriptions/status`),
+          authFetch(`${BASE}/api/sessions`),
         ]);
         if (subRes.ok) setSub(await subRes.json() as SubStatus);
         if (sessRes.ok) setSessions(await sessRes.json() as Session[]);
@@ -70,7 +72,7 @@ export default function Account() {
       }
     };
     void load();
-  }, []);
+  }, [authFetch]);
 
   const totalMinutes = sub?.minutesUsed ?? 0;
   const totalHours = Math.floor(totalMinutes / 60);
