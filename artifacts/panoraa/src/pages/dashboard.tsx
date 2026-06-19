@@ -151,6 +151,8 @@ function SkyCanvasPanel({ lat, lon, tles, config }: { lat: number; lon: number; 
   );
 }
 
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
+
 export default function Dashboard() {
   const persisted = loadPersistedLocation();
   const [lat, setLat] = useState(persisted?.lat ?? DEFAULT_LAT);
@@ -168,6 +170,8 @@ export default function Dashboard() {
   const [searchLoading, setSearchLoading] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchBarOpen, setSearchBarOpen] = useState(false);
+  const [trialActivating, setTrialActivating] = useState(false);
+  const [trialMsg, setTrialMsg] = useState<string | null>(null);
   const searchDebounce = useRef<ReturnType<typeof setTimeout> | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -177,6 +181,37 @@ export default function Dashboard() {
   const { aircraft, count, connected, lastUpdate } = useAircraft({ lat, lon, radiusMiles: radiusMilesForHook, pollMs: 3000 });
   const subQuery = useSubscription();
   const hasActiveSub = isActiveSubscription(subQuery.data);
+
+  const activateTrial = useCallback(async () => {
+    setTrialActivating(true);
+    setTrialMsg(null);
+    try {
+      // Ensure user is provisioned first
+      await fetch(`${BASE}/api/users/provision`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({}),
+      });
+      const res = await fetch(`${BASE}/api/subscriptions/trial`, {
+        method: "POST",
+        credentials: "include",
+      });
+      if (res.status === 409) {
+        setTrialMsg("Trial already used — upgrade to continue.");
+      } else if (res.ok) {
+        setTrialMsg("✓ 1-hour trial activated!");
+        subQuery.refetch();
+        setTimeout(() => setTrialMsg(null), 4000);
+      } else {
+        setTrialMsg("Could not activate trial. Try again.");
+      }
+    } catch {
+      setTrialMsg("Network error. Please try again.");
+    } finally {
+      setTrialActivating(false);
+    }
+  }, [subQuery]);
 
   const selected = selectedHex ? aircraft.find((a) => a.hex === selectedHex) ?? null : null;
   const { photo } = usePhoto(selectedHex, selected?.registration ?? null);
@@ -354,10 +389,22 @@ export default function Dashboard() {
             <span className="font-mono font-bold text-white">{tles.length}</span> TLEs
           </div>
           {!hasActiveSub && (
-            <Link href="/pricing"
-              className="text-xs font-semibold px-3 py-1.5 rounded-full border border-purple-500/40 bg-purple-500/10 text-purple-300 hover:bg-purple-500/20 transition-colors hidden sm:flex items-center gap-1.5">
-              <Zap className="w-3 h-3" /> Start Free Trial
-            </Link>
+            <div className="relative hidden sm:block">
+              <button
+                onClick={activateTrial}
+                disabled={trialActivating}
+                className="text-xs font-semibold px-3 py-1.5 rounded-full border border-purple-500/40 bg-purple-500/10 text-purple-300 hover:bg-purple-500/20 transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+              >
+                {trialActivating
+                  ? <><div className="w-3 h-3 border-2 border-purple-400/40 border-t-purple-400 rounded-full animate-spin" /> Activating…</>
+                  : <><Zap className="w-3 h-3" /> Start Free Trial</>}
+              </button>
+              {trialMsg && (
+                <div className="absolute top-full mt-2 right-0 whitespace-nowrap text-[11px] px-3 py-1.5 rounded-lg bg-[#0d1120] border border-white/10 text-white/70 shadow-xl z-50">
+                  {trialMsg}
+                </div>
+              )}
+            </div>
           )}
           <Link href="/sky"
             className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white px-4 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 transition-colors shadow-[0_0_20px_-5px_rgba(139,92,246,0.5)]">

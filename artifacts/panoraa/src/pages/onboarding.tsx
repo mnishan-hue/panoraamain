@@ -83,10 +83,10 @@ export default function Onboarding() {
       return;
     }
 
-    // Last step — save answers
+    // Last step — save answers + activate trial
     setSaving(true);
     try {
-      // First provision user
+      // 1. Provision user (idempotent)
       await fetch(`${BASE}/api/users/provision`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -98,18 +98,24 @@ export default function Onboarding() {
         }),
       });
 
-      // Save onboarding answers
+      // 2. Save onboarding answers
       await fetch(`${BASE}/api/users/onboarding`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
         body: JSON.stringify(newAnswers),
       });
+
+      // 3. Activate 1-hour free trial (409 = already used, which is fine)
+      await fetch(`${BASE}/api/subscriptions/trial`, {
+        method: "POST",
+        credentials: "include",
+      });
     } catch {
-      // Non-fatal — proceed to pricing anyway
+      // Non-fatal — proceed to dashboard anyway
     } finally {
       setSaving(false);
-      setLocation("/pricing");
+      setLocation("/dashboard");
     }
   };
 
