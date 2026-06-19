@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Plane, Satellite, Globe, Wifi, WifiOff, MapPin, ChevronUp, ChevronDown, Star, Zap, RefreshCw, ExternalLink, Camera, Search, Crosshair, X, Tv2 } from "lucide-react";
 import { Link } from "wouter";
+import { PanoraaLogo } from "@/components/PanoraaLogo";
 import { useAircraft } from "@/hooks/useAircraft";
 import { useTle } from "@/hooks/useTle";
 import { usePhoto } from "@/hooks/usePhoto";
@@ -267,7 +268,7 @@ export default function Dashboard() {
     <div className="h-screen bg-[#080b14] text-white flex flex-col overflow-hidden font-sans">
       <header className="flex items-center gap-4 px-5 py-3 border-b border-white/5 shrink-0 bg-[#080b14]/95 backdrop-blur-xl z-20">
         <Link href="/" className="flex items-center shrink-0">
-          <img src="/panoraa-logo-icon-transparent.png" alt="Panoraa" className="h-8 w-8 object-contain drop-shadow-[0_0_6px_rgba(99,179,237,0.4)]" />
+          <PanoraaLogo size="xs" showName={false} />
         </Link>
         <div className="h-4 w-px bg-white/10 hidden sm:block" />
         <div className="flex items-center gap-2 text-sm text-white/60 relative">

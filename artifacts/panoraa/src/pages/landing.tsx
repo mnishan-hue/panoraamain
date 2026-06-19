@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link, useLocation } from "wouter";
 import { ArrowRight, Plane, Satellite, Tv2, Eye, Sparkles } from "lucide-react";
+import { PanoraaLogo } from "@/components/PanoraaLogo";
 
 const STARS = Array.from({ length: 120 }, (_, i) => ({
   id: i,
@@ -94,16 +95,7 @@ export default function Landing() {
 
       {/* Nav */}
       <header className="fixed top-0 left-0 right-0 z-50 px-6 py-5 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <img
-            src="/panoraa-logo-icon-transparent.png"
-            alt="Panoraa"
-            className="h-11 w-11 object-contain drop-shadow-[0_0_10px_rgba(99,179,237,0.6)]"
-          />
-          <span className="font-['Space_Grotesk'] text-2xl font-bold tracking-wide bg-gradient-to-r from-white via-blue-100 to-purple-200 bg-clip-text text-transparent">
-            Panoraa
-          </span>
-        </div>
+        <PanoraaLogo size="md" />
         <Link href="/home">
           <button className="text-xs text-white/30 hover:text-white/60 transition-colors cursor-pointer">
             Skip intro →
@@ -134,11 +126,9 @@ export default function Landing() {
               >
                 <div className="relative mb-6">
                   <div className="absolute inset-0 blur-3xl bg-blue-500/20 rounded-full scale-150" />
-                  <img
-                    src="/panoraa-logo-icon-transparent.png"
-                    alt="Panoraa"
-                    className="relative h-28 w-28 object-contain drop-shadow-[0_0_32px_rgba(99,179,237,0.7)]"
-                  />
+                  <div className="relative">
+                    <PanoraaLogo size="2xl" showName={false} />
+                  </div>
                 </div>
                 <h1 className="font-['Space_Grotesk'] text-6xl md:text-8xl font-black tracking-tight bg-gradient-to-br from-white via-blue-100 to-purple-300 bg-clip-text text-transparent">
                   Panoraa
@@ -212,9 +202,8 @@ export default function Landing() {
               className="w-full max-w-2xl mx-auto"
             >
               {/* Logo small */}
-              <div className="flex items-center justify-center gap-3 mb-10">
-                <img src="/panoraa-logo-icon-transparent.png" alt="Panoraa" className="h-10 w-10 object-contain drop-shadow-[0_0_8px_rgba(99,179,237,0.5)]" />
-                <span className="font-['Space_Grotesk'] text-xl font-bold text-white/80">Panoraa</span>
+              <div className="flex justify-center mb-10">
+                <PanoraaLogo size="sm" />
               </div>
 
               {/* Progress */}
@@ -296,11 +285,9 @@ export default function Landing() {
                 className="relative flex justify-center mb-8"
               >
                 <div className="absolute inset-0 blur-3xl bg-purple-500/20 rounded-full" />
-                <img
-                  src="/panoraa-logo-icon-transparent.png"
-                  alt="Panoraa"
-                  className="relative h-24 w-24 object-contain drop-shadow-[0_0_28px_rgba(139,92,246,0.8)]"
-                />
+                <div className="relative">
+                  <PanoraaLogo size="xl" showName={false} />
+                </div>
               </motion.div>
 
               <motion.h2

@@ -3,6 +3,7 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { Plane, Satellite, Zap, Bell, Shield, Eye, ArrowRight, ChevronDown, Mail, MessageCircle, Star, Radio } from "lucide-react";
 import { Link } from "wouter";
 import { useUser, useClerk } from "@clerk/react";
+import { PanoraaLogo } from "@/components/PanoraaLogo";
 import IssPassAlert from "@/components/IssPassAlert";
 
 const STARS = Array.from({ length: 80 }, (_, i) => ({
@@ -204,16 +205,7 @@ export default function Home() {
       {/* Nav */}
       <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isScrolled ? "bg-[#060912]/85 backdrop-blur-xl border-b border-white/5 py-3" : "bg-transparent py-5"}`}>
         <div className="max-w-6xl mx-auto px-6 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <img
-              src="/panoraa-logo-icon-transparent.png"
-              alt="Panoraa"
-              className="h-12 w-12 object-contain drop-shadow-[0_0_12px_rgba(99,179,237,0.65)]"
-            />
-            <span className="font-['Space_Grotesk'] text-2xl font-bold tracking-wide bg-gradient-to-r from-white via-blue-100 to-purple-200 bg-clip-text text-transparent">
-              Panoraa
-            </span>
-          </div>
+          <PanoraaLogo size="md" />
           <nav className="hidden md:flex items-center gap-7 text-sm text-white/50">
             <a href="#features" className="hover:text-white transition-colors">Features</a>
             <a href="#how" className="hover:text-white transition-colors">How it works</a>
@@ -584,10 +576,7 @@ export default function Home() {
       {/* FOOTER */}
       <footer className="relative z-10 border-t border-white/5 py-10 px-6">
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="flex items-center gap-2 opacity-60">
-            <img src="/panoraa-logo-icon-transparent.png" alt="Panoraa" className="h-7 w-7 object-contain" />
-            <span className="font-['Space_Grotesk'] text-base font-semibold text-white">Panoraa</span>
-          </div>
+          <PanoraaLogo size="xs" />
 
           <div className="flex items-center gap-6 text-sm text-white/40">
             <Link href="/privacy"><span className="hover:text-white/70 transition-colors cursor-pointer">Privacy Policy</span></Link>
