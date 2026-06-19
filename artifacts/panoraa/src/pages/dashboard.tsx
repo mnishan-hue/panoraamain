@@ -1,12 +1,13 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Plane, Satellite, Globe, Wifi, WifiOff, MapPin, ChevronUp, ChevronDown, Star, Zap, RefreshCw, ExternalLink, Camera, Search, Crosshair, X, Tv2 } from "lucide-react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { PanoraaLogo } from "@/components/PanoraaLogo";
 import { useAircraft } from "@/hooks/useAircraft";
 import { useTle } from "@/hooks/useTle";
 import { usePhoto } from "@/hooks/usePhoto";
 import { useSubscription, isActiveSubscription } from "@/hooks/useSubscription";
+import { useUserProfile } from "@/hooks/useUserProfile";
 import { Renderer } from "@/lib/renderer";
 import { DEFAULT_CONFIG, mergeConfig } from "@/lib/config";
 import { EmergencyAlert } from "@/components/EmergencyAlert";
@@ -174,6 +175,7 @@ export default function Dashboard() {
   const [trialMsg, setTrialMsg] = useState<string | null>(null);
   const searchDebounce = useRef<ReturnType<typeof setTimeout> | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const [, setLocation] = useLocation();
 
   const radiusMilesForHook = unit === "km" ? radius / 1.60934 : radius;
 
@@ -181,6 +183,15 @@ export default function Dashboard() {
   const { aircraft, count, connected, lastUpdate } = useAircraft({ lat, lon, radiusMiles: radiusMilesForHook, pollMs: 3000 });
   const subQuery = useSubscription();
   const hasActiveSub = isActiveSubscription(subQuery.data);
+  const profileQuery = useUserProfile();
+
+  // Guard: redirect to onboarding if user hasn't completed it yet
+  useEffect(() => {
+    const profile = profileQuery.data;
+    if (profileQuery.isSuccess && profile && profile.onboardingCompleted !== "true") {
+      setLocation("/onboarding");
+    }
+  }, [profileQuery.isSuccess, profileQuery.data, setLocation]);
 
   const activateTrial = useCallback(async () => {
     setTrialActivating(true);

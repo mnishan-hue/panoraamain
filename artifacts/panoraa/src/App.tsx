@@ -94,7 +94,7 @@ function SignInPage() {
         <div className="absolute bottom-[-10%] right-[-10%] w-[30%] h-[50%] bg-purple-600/20 blur-[150px] rounded-full" />
       </div>
       <div className="relative z-10 w-full max-w-md">
-        <SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} />
+        <SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} forceRedirectUrl={`${basePath}/dashboard`} />
       </div>
     </div>
   );
@@ -108,7 +108,7 @@ function SignUpPage() {
         <div className="absolute bottom-[-10%] right-[-10%] w-[30%] h-[50%] bg-purple-600/20 blur-[150px] rounded-full" />
       </div>
       <div className="relative z-10 w-full max-w-md">
-        <SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`} />
+        <SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`} forceRedirectUrl={`${basePath}/onboarding`} />
       </div>
     </div>
   );
