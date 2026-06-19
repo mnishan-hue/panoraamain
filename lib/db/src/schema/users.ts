@@ -8,10 +8,14 @@ export const usersTable = pgTable("users", {
   email: text("email").notNull(),
   name: text("name"),
   avatarUrl: text("avatar_url"),
-  userType: text("user_type"), // aviation_enthusiast | aspiring_pilot | licensed_pilot | stargazer | explorer
-  useCase: text("use_case"), // watch_aircraft | satellite_tracking | project_ceiling | all
-  trackingBase: text("tracking_base"), // home_rooftop | open_field | urban_balcony | mobile
-  hasProjector: text("has_projector"), // yes | not_yet | no
+  userType: text("user_type"), // aviation_enthusiast | aspiring_pilot | licensed_pilot | explorer | other
+  useCase: text("use_case"), // legacy — preserved for existing rows
+  trackingBase: text("tracking_base"), // legacy — preserved for existing rows
+  hasProjector: text("has_projector"), // legacy — preserved for existing rows
+  excitement: text("excitement"), // live_flights | aircraft_types | overhead | routes
+  lookupFrequency: text("lookup_frequency"), // always | often | sometimes | rarely | never
+  showFirst: text("show_first"), // live_aircraft | routes | details | airline | airports | everything
+  wantToKnow: text("want_to_know"), // destination | origin | aircraft_type | airline | altitude | everything
   totalProjectionMinutes: integer("total_projection_minutes").notNull().default(0),
   onboardingCompleted: text("onboarding_completed").notNull().default("false"),
   lastSeenAt: timestamp("last_seen_at"),

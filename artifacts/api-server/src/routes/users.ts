@@ -59,14 +59,15 @@ router.patch("/users/onboarding", requireAuth, async (req, res) => {
   const { userId: clerkId } = getAuth(req);
   if (!clerkId) { res.status(401).json({ error: "Unauthorized" }); return; }
 
-  const { userType, useCase, trackingBase, hasProjector } = req.body as {
+  const { userType, useCase, trackingBase, hasProjector, excitement, lookupFrequency, showFirst, wantToKnow } = req.body as {
     userType?: string; useCase?: string; trackingBase?: string; hasProjector?: string;
+    excitement?: string; lookupFrequency?: string; showFirst?: string; wantToKnow?: string;
   };
 
   try {
     const [updated] = await db
       .update(usersTable)
-      .set({ userType, useCase, trackingBase, hasProjector, onboardingCompleted: "true", updatedAt: new Date() })
+      .set({ userType, useCase, trackingBase, hasProjector, excitement, lookupFrequency, showFirst, wantToKnow, onboardingCompleted: "true", updatedAt: new Date() })
       .where(eq(usersTable.clerkId, clerkId))
       .returning();
 

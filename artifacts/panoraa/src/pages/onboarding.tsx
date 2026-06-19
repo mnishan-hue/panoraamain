@@ -3,53 +3,92 @@ import { PanoraaLogo } from "@/components/PanoraaLogo";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation } from "wouter";
 import { useUser } from "@clerk/react";
-import { Plane, Satellite, Eye, Tv2, Home, Trees, Building2, MapPin, Projector, ChevronRight, Sparkles } from "lucide-react";
+import {
+  Plane, Eye, Building2, MapPin, Sparkles, ChevronRight,
+  Globe, GraduationCap, Award, Activity, Search, Map,
+  Zap, Star, Clock, Moon, EyeOff, Navigation, Layers, TrendingUp, ArrowLeft,
+} from "lucide-react";
+
+interface Option {
+  label: string;
+  value: string;
+  icon: React.ReactNode;
+  desc?: string;
+}
 
 interface Question {
   id: string;
-  question: string;
-  options: { label: string; value: string; icon: React.ReactNode; desc?: string }[];
+  heading: string;
+  sub: string;
+  options: Option[];
+  cols?: string;
 }
 
 const QUESTIONS: Question[] = [
   {
     id: "userType",
-    question: "What describes you best?",
+    heading: "Which best describes you?",
+    sub: "Panoraa adapts to your level — from curious first-timers to seasoned aviators.",
+    cols: "grid-cols-1 sm:grid-cols-2",
     options: [
-      { label: "Aviation Enthusiast", value: "aviation_enthusiast", icon: <Plane className="w-6 h-6" />, desc: "I love tracking flights overhead" },
-      { label: "Aspiring Pilot", value: "aspiring_pilot", icon: <Plane className="w-6 h-6" />, desc: "Training or studying aviation" },
-      { label: "Licensed Pilot / ATC", value: "licensed_pilot", icon: <Plane className="w-6 h-6" />, desc: "I work in aviation professionally" },
-      { label: "Stargazer / Astronomer", value: "stargazer", icon: <Satellite className="w-6 h-6" />, desc: "Satellites, ISS and the night sky" },
-      { label: "Just Exploring", value: "explorer", icon: <Eye className="w-6 h-6" />, desc: "Curious to see what this is" },
+      { label: "Aviation Enthusiast", value: "aviation_enthusiast", icon: <Plane className="w-5 h-5" />, desc: "I love tracking flights overhead" },
+      { label: "Aspiring Pilot", value: "aspiring_pilot", icon: <GraduationCap className="w-5 h-5" />, desc: "Training or studying aviation" },
+      { label: "Licensed Pilot", value: "licensed_pilot", icon: <Award className="w-5 h-5" />, desc: "I fly or work in aviation" },
+      { label: "Curious Explorer", value: "explorer", icon: <Globe className="w-5 h-5" />, desc: "Just love knowing what's up there" },
+      { label: "Other", value: "other", icon: <Sparkles className="w-5 h-5" />, desc: "Something else entirely" },
     ],
   },
   {
-    id: "useCase",
-    question: "How do you plan to use Panoraa?",
+    id: "excitement",
+    heading: "What excites you most about aircraft?",
+    sub: "We'll highlight what matters most to you right on the dashboard.",
+    cols: "grid-cols-1 sm:grid-cols-2",
     options: [
-      { label: "Watch aircraft overhead", value: "watch_aircraft", icon: <Plane className="w-6 h-6" /> },
-      { label: "ISS & satellite tracking", value: "satellite_tracking", icon: <Satellite className="w-6 h-6" /> },
-      { label: "Project onto my ceiling", value: "project_ceiling", icon: <Tv2 className="w-6 h-6" /> },
-      { label: "All of the above", value: "all", icon: <Sparkles className="w-6 h-6" /> },
+      { label: "Following live flights", value: "live_flights", icon: <Activity className="w-5 h-5" />, desc: "Watching planes move in real time" },
+      { label: "Identifying aircraft types", value: "aircraft_types", icon: <Search className="w-5 h-5" />, desc: "Knowing exactly what model flies over" },
+      { label: "Watching planes overhead", value: "overhead", icon: <Eye className="w-5 h-5" />, desc: "Spotting them right above me" },
+      { label: "Airline routes & destinations", value: "routes", icon: <Map className="w-5 h-5" />, desc: "Where they're coming from and going" },
     ],
   },
   {
-    id: "trackingBase",
-    question: "Where do you usually track from?",
+    id: "lookupFrequency",
+    heading: "How often do you look up when you hear a plane?",
+    sub: "Be honest — we won't judge. This helps us set your default view.",
+    cols: "grid-cols-1 sm:grid-cols-2",
     options: [
-      { label: "Home rooftop", value: "home_rooftop", icon: <Home className="w-6 h-6" /> },
-      { label: "Open field / countryside", value: "open_field", icon: <Trees className="w-6 h-6" /> },
-      { label: "Urban balcony", value: "urban_balcony", icon: <Building2 className="w-6 h-6" /> },
-      { label: "I move around", value: "mobile", icon: <MapPin className="w-6 h-6" /> },
+      { label: "Every single time", value: "always", icon: <Zap className="w-5 h-5" />, desc: "Can't help myself" },
+      { label: "Most of the time", value: "often", icon: <Star className="w-5 h-5" />, desc: "Unless I'm really busy" },
+      { label: "Occasionally", value: "sometimes", icon: <Clock className="w-5 h-5" />, desc: "When something grabs my attention" },
+      { label: "Rarely", value: "rarely", icon: <Moon className="w-5 h-5" />, desc: "Only if it sounds unusual" },
+      { label: "Almost never", value: "never", icon: <EyeOff className="w-5 h-5" />, desc: "But Panoraa is changing that" },
     ],
   },
   {
-    id: "hasProjector",
-    question: "Do you have a projector?",
+    id: "showFirst",
+    heading: "What would you like Panoraa to show first?",
+    sub: "You can always change this later — we just want your first view to be perfect.",
+    cols: "grid-cols-1 sm:grid-cols-2",
     options: [
-      { label: "Yes, ready to project", value: "yes", icon: <Projector className="w-6 h-6" />, desc: "I can start projecting right now" },
-      { label: "Not yet, but interested", value: "not_yet", icon: <Projector className="w-6 h-6" />, desc: "Planning to get one" },
-      { label: "No, I'll use the screen", value: "no", icon: <Eye className="w-6 h-6" />, desc: "Screen is fine for me" },
+      { label: "Live aircraft above me", value: "live_aircraft", icon: <Plane className="w-5 h-5" />, desc: "Real-time sky overhead" },
+      { label: "Flight routes & destinations", value: "routes", icon: <Navigation className="w-5 h-5" />, desc: "Where every plane is headed" },
+      { label: "Aircraft details & history", value: "details", icon: <Layers className="w-5 h-5" />, desc: "Type, registration, history" },
+      { label: "Airline information", value: "airline", icon: <Building2 className="w-5 h-5" />, desc: "Which carriers are flying over" },
+      { label: "Nearby airports", value: "airports", icon: <MapPin className="w-5 h-5" />, desc: "Departure and arrival fields" },
+      { label: "Everything at once", value: "everything", icon: <Sparkles className="w-5 h-5" />, desc: "Give me the full picture" },
+    ],
+  },
+  {
+    id: "wantToKnow",
+    heading: "A plane is flying over you right now. What do you want to know first?",
+    sub: "This is the moment Panoraa was built for. What's your instinct?",
+    cols: "grid-cols-1 sm:grid-cols-2",
+    options: [
+      { label: "Where it's going", value: "destination", icon: <Navigation className="w-5 h-5" />, desc: "Its final destination" },
+      { label: "Where it came from", value: "origin", icon: <ArrowLeft className="w-5 h-5" />, desc: "Its departure airport" },
+      { label: "What aircraft it is", value: "aircraft_type", icon: <Plane className="w-5 h-5" />, desc: "Model, registration, age" },
+      { label: "Which airline operates it", value: "airline", icon: <Building2 className="w-5 h-5" />, desc: "The carrier flying it" },
+      { label: "How high it's flying", value: "altitude", icon: <TrendingUp className="w-5 h-5" />, desc: "Altitude and speed" },
+      { label: "Everything", value: "everything", icon: <Sparkles className="w-5 h-5" />, desc: "All of the above, instantly" },
     ],
   },
 ];
@@ -166,34 +205,37 @@ export default function Onboarding() {
             exit={{ opacity: 0, x: -30 }}
             transition={{ duration: 0.3, ease: "easeOut" }}
           >
-            <h2 className="font-['Space_Grotesk'] text-3xl md:text-4xl font-bold mb-8 text-center leading-tight">
-              {question.question}
-            </h2>
+            <div className="text-center mb-8">
+              <h2 className="font-['Space_Grotesk'] text-2xl md:text-3xl font-bold leading-tight mb-2">
+                {question.heading}
+              </h2>
+              <p className="text-sm text-white/40 leading-relaxed">{question.sub}</p>
+            </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className={`grid ${question.cols ?? "grid-cols-1 sm:grid-cols-2"} gap-3`}>
               {question.options.map((opt) => (
                 <button
                   key={opt.value}
                   onClick={() => handleSelect(opt.value)}
-                  className={`group flex items-start gap-4 p-5 rounded-2xl border text-left transition-all cursor-pointer ${
+                  className={`group flex items-center gap-4 p-4 rounded-2xl border text-left transition-all cursor-pointer ${
                     selected === opt.value
                       ? "border-purple-500/60 bg-purple-500/10 shadow-[0_0_20px_-5px_rgba(168,85,247,0.3)]"
                       : "border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06] hover:border-white/20"
                   }`}
                 >
-                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                  <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
                     selected === opt.value ? "bg-purple-500/20 text-purple-300" : "bg-white/5 text-white/40 group-hover:text-white/60"
                   }`}>
                     {opt.icon}
                   </div>
-                  <div>
+                  <div className="flex-1 min-w-0">
                     <div className={`font-semibold font-['Space_Grotesk'] text-sm transition-colors ${
                       selected === opt.value ? "text-white" : "text-white/70 group-hover:text-white"
                     }`}>
                       {opt.label}
                     </div>
                     {opt.desc && (
-                      <div className="text-xs text-white/30 mt-0.5">{opt.desc}</div>
+                      <div className="text-xs text-white/30 mt-0.5 leading-snug">{opt.desc}</div>
                     )}
                   </div>
                   {selected === opt.value && (

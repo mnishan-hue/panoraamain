@@ -167,7 +167,7 @@ router.post("/subscriptions/create-order", requireAuth, async (req, res) => {
           } else {
             discountPaise = Math.min(coupon.discountValue, amountPaise);
           }
-          amountPaise = Math.max(0, amountPaise - discountPaise);
+          amountPaise = Math.max(0, amountPaise - discountPaise) as typeof amountPaise;
         }
       }
     }
